@@ -1,0 +1,9 @@
+import { icons, products } from '../core/data.js';
+import { state } from '../core/state.js';
+import { money, escapeHtml } from '../core/utils.js';
+import '../styles/detail.css';
+
+export function detailView() {
+  const p = state.selected;
+  return `<div class="page"><button class="link-arrow" data-view="catalog" style="margin-bottom:25px">← Volver al catálogo</button><div class="detail-layout"><div><div class="detail-main-image"><img src="${p.image}" alt="${escapeHtml(p.name)}" /></div><div class="detail-thumbs"><button class="detail-thumb active"><img src="${p.image}" alt="" /></button><button class="detail-thumb"><img src="${products[(p.id) % products.length].image}" alt="" /></button><button class="detail-thumb"><img src="${products[(p.id + 1) % products.length].image}" alt="" /></button></div></div><div class="detail-copy"><span class="eyebrow">${escapeHtml(p.category)}</span><h1>${escapeHtml(p.name)}</h1><div class="rating">★ ${p.rating} <span class="muted">· ${p.reviews} reseñas verificadas</span></div><div class="detail-price">${money(p.price)}</div>${p.oldPrice ? `<p style="font-size:12px;margin-bottom:0"><s>${money(p.oldPrice)}</s> <span style="color:#149478;font-weight:700">Ahorras ${money(p.oldPrice - p.price)}</span></p>` : ''}<p style="margin-top:17px">${escapeHtml(p.description)}</p><div class="specs">${p.specs.map(([a,b]) => `<div class="spec"><small>${a}</small><strong>${b}</strong></div>`).join('')}</div><div class="seller-line"><span class="avatar">${p.seller.slice(0,1)}</span><span>Vendido por <strong>${escapeHtml(p.seller)}</strong><br><span class="muted">Vendedor verificado · Stock: ${p.stock} unidades</span></span></div><div><span class="qty"><button data-action="qty-minus">−</button><strong>1</strong><button data-action="qty-plus">+</button></span><button class="btn btn-primary" data-action="add-detail">Agregar al carrito ${icons.cart}</button></div></div></div></div>`;
+}

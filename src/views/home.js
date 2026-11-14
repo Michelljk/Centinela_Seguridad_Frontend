@@ -1,0 +1,11 @@
+import { icons, products } from '../core/data.js';
+import { productCard } from '../components/productCard.js';
+import '../styles/home.css';
+
+export function homeView() {
+  return `<div class="page"><section class="hero"><div class="hero-copy"><span class="eyebrow">Tu próximo upgrade empieza aquí</span><h1>La tecnología que mueve tus ideas.</h1><p>Encuentra equipos, accesorios y componentes seleccionados por expertos, con vendedores verificados y entrega segura.</p><div class="hero-actions"><button class="btn btn-primary" data-view="catalog">Explorar catálogo ${icons.arrow}</button><button class="btn btn-outline" data-view="register">Crear cuenta</button></div></div><div class="hero-art"><div class="hero-laptop"></div><div class="hero-orb"></div></div></section>
+    <section class="section"><div class="section-head"><div><span class="eyebrow">Compra por categoría</span><h2>Todo lo que necesitas para crear.</h2></div><button class="link-arrow" data-view="catalog">Ver todas ${icons.arrow}</button></div><div class="category-row">${[['laptop','Laptops'],['headphones','Audio'],['keyboard','Periféricos'],['monitor','Monitores'],['package','Componentes']].map(([icon, name], i) => `<button class="category-chip ${i === 0 ? 'active' : ''}" data-category="${name}"><span class="category-icon">${icons[icon]}</span>${name}</button>`).join('')}</div></section>
+    <section class="section"><div class="section-head"><div><span class="eyebrow">Selección TechMarket</span><h2>Lo que todos están mirando.</h2></div><button class="link-arrow" data-view="catalog">Ver catálogo ${icons.arrow}</button></div><div class="product-grid">${products.slice(0, 4).map(productCard).join('')}</div></section>
+    <section class="section trust-strip"><div class="trust-item"><span class="trust-icon">${icons.shield}</span><div><strong>Vendedores verificados</strong><span>Compra con confianza y soporte real.</span></div></div><div class="trust-item"><span class="trust-icon">${icons.truck}</span><div><strong>Envíos protegidos</strong><span>Seguimiento desde tu cuenta.</span></div></div><div class="trust-item"><span class="trust-icon">${icons.package}</span><div><strong>Garantía de 30 días</strong><span>Tu compra, sin complicaciones.</span></div></div></section>
+  </div>`;
+}
