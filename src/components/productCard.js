@@ -1,5 +1,4 @@
 import { icons } from '../core/data.js';
-import { money, escapeHtml } from '../core/utils.js';import { icons } from '../core/data.js';
 import { money, escapeHtml } from '../core/utils.js';
 
 export function productCard(p) {
