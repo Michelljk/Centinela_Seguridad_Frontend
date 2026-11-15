@@ -4,7 +4,7 @@ import { homeView } from '../views/home.js';
 import { catalogView } from '../views/catalog.js';
 import { detailView } from '../views/detail.js';
 import { authView, forgotPasswordView } from '../views/auth.js';
-import { cartView, invoiceView } from '../views/cart.js';
+import { cartView, invoiceView, invoicesView } from '../views/cart.js';
 import { sellerView, editProductView, productModal } from '../views/seller.js';
 import { adminView, reportReviewView } from '../views/admin.js';
 
@@ -27,6 +27,7 @@ function renderView() {
     case 'report-review': return reportReviewView();
     case 'cart': return cartView();
     case 'invoice': return invoiceView();
+    case 'invoices': return invoicesView();
     case 'seller': return sellerView();
     case 'admin': return adminView();
     default: return homeView();

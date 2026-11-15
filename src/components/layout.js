@@ -46,7 +46,7 @@ export function header() {
       <button class="nav-link ${active === 'catalog' || active === 'detail' ? 'active' : ''}" data-view="catalog">Catálogo</button>
       <button class="nav-link ${active === 'seller' ? 'active' : ''}" data-view="seller">Vender</button>
       <button class="nav-link ${active === 'admin' ? 'active' : ''}" data-view="admin">Admin</button>
-      ${session.user ? `<span class="nav-user">${session.user.name.replace(/[&<>"']/g, "")}</span><button class="btn btn-outline nav-login" data-action="logout">Salir</button>` : `<button class="btn btn-primary nav-login" data-view="login">Iniciar sesión</button>`}
+      ${session.user ? `<span class="nav-user">${session.user.name.replace(/[&<>"']/g, "")}</span><button class="nav-link" data-action="invoice-list">Mis facturas</button><button class="btn btn-outline nav-login" data-action="logout">Salir</button>` : `<button class="btn btn-primary nav-login" data-view="login">Iniciar sesión</button>`}
     </nav>
     <div class="topbar-actions">
       <button class="icon-button" data-action="search" aria-label="Buscar">${icons.search}</button>

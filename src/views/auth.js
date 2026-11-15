@@ -31,7 +31,8 @@ export function authView(register = false) {
 }
 
 export function forgotPasswordView() {
-  const token = new URLSearchParams(window.location.search).get('token');
+  const query = window.location.hash.split('?')[1] || window.location.search.replace(/^\?/, '');
+  const token = new URLSearchParams(query).get('token');
   const reset = Boolean(token);
   const content = `<form data-auth-form="${reset ? 'reset' : 'forgot'}" novalidate>
     ${reset ? `${password('password', 'Nueva contraseña', 'new-password')}${password('confirm', 'Confirmar nueva contraseña', 'new-password')}` : email()}
@@ -39,6 +40,6 @@ export function forgotPasswordView() {
     <button class="btn btn-primary auth-submit" type="submit">${reset ? 'Cambiar contraseña' : 'Solicitar recuperación'}</button>
   </form>`;
   return shell('Recuperar acceso', reset ? 'Define tu nueva contraseña.' : 'Recupera tu cuenta.',
-    reset ? 'El enlace tiene vigencia limitada y solo puede usarse una vez.' : 'Te indicaremos cómo restablecer tu contraseña. En el laboratorio, el enlace se muestra en los logs de la API, sin enviar correos reales.',
+    reset ? 'El enlace tiene vigencia limitada y solo puede usarse una vez.' : 'Te indicaremos cómo restablecer tu contraseña. El servidor indicará cómo recuperar el acceso cuando esté habilitado el módulo de recuperación.',
     content, '<button type="button" class="link-arrow" data-view="login">Volver a iniciar sesión</button>');
 }

@@ -1,16 +1,23 @@
 import { authRequest } from './auth-api.js';
-import { session, loadSession } from './session.js';
+import { session, setSession, clearSession, loadSession } from './session.js';
 import { setView, render } from './router.js';
 import { showToast } from './utils.js';
+import { state } from './state.js';
 
 function feedback(form, message, good = false) {
   const box = form.querySelector('[data-auth-feedback]');
+  if (!box) return;
   box.hidden = false;
   box.textContent = message;
   box.classList.toggle('success', good);
 }
 
-// Formularios con submit real: también funcionan con Enter en móviles.
+export function recoveryToken() {
+  const query = window.location.hash.split('?')[1] || window.location.search.replace(/^\?/, '');
+  return new URLSearchParams(query).get('token');
+}
+
+// Un único manejador para submit; permite Enter y teclado móvil.
 document.addEventListener('submit', async (event) => {
   const form = event.target.closest('form[data-auth-form]');
   if (!form) return;
@@ -28,40 +35,41 @@ document.addEventListener('submit', async (event) => {
   }
   button.disabled = true;
   button.textContent = 'Procesando...';
+  const mode = form.dataset.authForm;
   try {
-    const mode = form.dataset.authForm;
     if (mode === 'login') {
-      const data = await authRequest('login', { email: fields.email, password: fields.password });
-      session.user = data.user;
-      session.loaded = true;
+      const data = await authRequest('login', { correo: fields.email, clave: fields.password });
+      setSession(data);
       setView('catalog');
-      showToast(`Bienvenido, ${data.user.name}`);
+      showToast(`Bienvenido, ${session.user.name}`);
     } else if (mode === 'register') {
-      await authRequest('register', {
-        name: `${fields.firstName.trim()} ${fields.lastName.trim()}`.trim(),
-        email: fields.email, password: fields.password,
+      const data = await authRequest('register', {
+        nombre: `${fields.firstName.trim()} ${fields.lastName.trim()}`.trim(),
+        correo: fields.email, clave: fields.password, rol: 'comprador',
       });
-      setView('login');
-      showToast('Cuenta creada. Inicia sesión con tu correo.');
+      setSession(data); // El backend crea una sesión durante el registro.
+      setView('catalog');
+      showToast('Cuenta creada. ¡Ya puedes comprar!');
     } else if (mode === 'forgot') {
-      await authRequest('forgot-password', { email: fields.email });
-      feedback(form, 'Solicitud recibida. Para la prueba local consulta los logs del contenedor api.', true);
+      await authRequest('forgot-password', { correo: fields.email });
+      feedback(form, 'Solicitud recibida. Revisa las instrucciones del entorno de laboratorio.', true);
     } else if (mode === 'reset') {
-      const token = new URLSearchParams(window.location.search).get('token');
+      const token = recoveryToken();
       if (!token) throw new Error('El enlace de recuperación no contiene un token.');
-      await authRequest('reset-password', { token, password: fields.password });
+      await authRequest('reset-password', { token, clave: fields.password });
+      clearSession();
       window.history.replaceState(null, '', `${window.location.pathname}#/login`);
       setView('login');
-      showToast('Contraseña actualizada. Ya puedes iniciar sesión.');
+      showToast('Contraseña actualizada. Inicia sesión con la nueva clave.');
     }
   } catch (err) {
     feedback(form, err.message);
   } finally {
     if (button.isConnected) {
       button.disabled = false;
-      button.textContent = form.dataset.authForm === 'register' ? 'Crear cuenta'
-        : form.dataset.authForm === 'forgot' ? 'Solicitar recuperación'
-        : form.dataset.authForm === 'reset' ? 'Cambiar contraseña' : 'Iniciar sesión';
+      button.textContent = mode === 'register' ? 'Crear cuenta'
+        : mode === 'forgot' ? 'Solicitar recuperación'
+        : mode === 'reset' ? 'Cambiar contraseña' : 'Iniciar sesión';
     }
   }
 });
@@ -71,8 +79,11 @@ document.addEventListener('click', async (event) => {
   if (!target) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  try { await authRequest('logout', {}); } catch { /* sesión de cliente igualmente cerrada */ }
-  session.user = null;
+  try { if (session.token) await authRequest('logout', {}, { authenticated: true }); }
+  catch { /* Se invalida de todos modos la sesión del navegador. */ }
+  clearSession();
+  state.invoice = null;
+  state.invoiceHistory = [];
   setView('login');
   showToast('Sesión cerrada.');
 }, true);
