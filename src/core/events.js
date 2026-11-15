@@ -31,8 +31,6 @@ document.addEventListener('click', (event) => {
   if (action === 'remove') { state.cart = state.cart.filter(p => p.id !== Number(actionEl.dataset.id)); render(); return; }
   if (action === 'cart-plus' || action === 'cart-minus') { const id = Number(actionEl.dataset.id); state.qty[id] = Math.max(1, (state.qty[id] || 1) + (action === 'cart-plus' ? 1 : -1)); render(); return; }
   if (action === 'qty-plus' || action === 'qty-minus') { showToast('Cantidad actualizada'); return; }
-  if (action === 'login') { showToast('Sesión iniciada correctamente'); setTimeout(() => setView('catalog'), 450); return; }
-  if (action === 'reset-password') { showToast('Contraseña actualizada correctamente'); setTimeout(() => setView('login'), 700); return; }
   if (action === 'new-product') { state.modal = 'product'; render(); return; }
   if (action === 'close-modal') { state.modal = null; render(); return; }
   if (action === 'save-product') { state.modal = null; render(); showToast('Publicación guardada. Lista para conectarse con el backend.'); return; }
