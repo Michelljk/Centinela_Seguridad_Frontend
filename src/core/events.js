@@ -4,6 +4,7 @@ import { showToast } from './utils.js';
 import { setView, render } from './router.js';
 import { downloadInvoicePdf } from '../views/cart.js';
 import { downloadCsv } from '../views/admin.js';
+import './shop-events.js';
 
 document.addEventListener('click', (event) => {
   const viewEl = event.target.closest('[data-view]');
