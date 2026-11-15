@@ -1,5 +1,6 @@
 import { icons } from '../core/data.js';
 import { money, escapeHtml } from '../core/utils.js';
+import '../styles/productCard.css';
 
 export function productCard(p) {
   return `<article class="product-card">
