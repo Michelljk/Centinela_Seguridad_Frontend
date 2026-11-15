@@ -1,5 +1,6 @@
 import { icons } from '../core/data.js';
 import { state } from '../core/state.js';
+import { session } from '../core/session.js';
 import '../styles/layout.css';
 
 const menuIcons = {
@@ -45,12 +46,12 @@ export function header() {
       <button class="nav-link ${active === 'catalog' || active === 'detail' ? 'active' : ''}" data-view="catalog">Catálogo</button>
       <button class="nav-link ${active === 'seller' ? 'active' : ''}" data-view="seller">Vender</button>
       <button class="nav-link ${active === 'admin' ? 'active' : ''}" data-view="admin">Admin</button>
-      <button class="btn btn-primary nav-login" data-view="login">Iniciar sesión</button>
+      ${session.user ? `<span class="nav-user">${session.user.name.replace(/[&<>"']/g, "")}</span><button class="nav-link" data-action="invoice-list">Mis facturas</button><button class="btn btn-outline nav-login" data-action="logout">Salir</button>` : `<button class="btn btn-primary nav-login" data-view="login">Iniciar sesión</button>`}
     </nav>
     <div class="topbar-actions">
       <button class="icon-button" data-action="search" aria-label="Buscar">${icons.search}</button>
       <button class="icon-button" data-view="cart" aria-label="Carrito">${icons.cart}<span class="cart-badge">${state.cart.length}</span></button>
-      <button class="btn btn-primary btn-small topbar-login" data-view="login">Iniciar sesión</button>
+      ${session.user ? `<button class="btn btn-outline btn-small topbar-login" data-action="logout">Salir</button>` : `<button class="btn btn-primary btn-small topbar-login" data-view="login">Iniciar sesión</button>`}
       <button class="icon-button nav-toggle" data-nav-toggle aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú">${menuIcons.open}</button>
     </div>
     <div class="nav-backdrop"></div>

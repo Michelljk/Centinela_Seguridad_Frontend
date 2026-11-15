@@ -1,10 +1,45 @@
 import { icons } from '../core/data.js';
 import '../styles/auth.css';
 
+function field(name, label, type, placeholder, autocomplete, extra = '') {
+  return `<div class="field"><label for="auth-${name}">${label}</label><input id="auth-${name}" name="${name}" type="${type}" placeholder="${placeholder}" autocomplete="${autocomplete}" ${extra} required /></div>`;
+}
+function shell(eyebrow, heading, description, content, bottom) {
+  return `<div class="page auth-layout"><section class="auth-card"><div class="brand auth-brand"><span class="brand-mark">${icons.bolt}</span><span>TechMarket</span></div><span class="eyebrow">${eyebrow}</span><h2>${heading}</h2><p class="muted">${description}</p>${content}<p class="auth-foot">${bottom}</p></section></div>`;
+}
+const email = () => field('email', 'Correo electrónico', 'email', 'tu@correo.com', 'email', 'maxlength="254"');
+const password = (name = 'password', label = 'Contraseña', autocomplete = 'current-password') => field(name, label, 'password', 'Mínimo 8 caracteres', autocomplete, 'minlength="8" maxlength="128"');
+
 export function authView(register = false) {
-  return `<div class="page auth-layout"><section class="auth-card"><div class="brand" style="margin-bottom:28px"><span class="brand-mark">${icons.bolt}</span><span>TechMarket</span></div><span class="eyebrow">${register ? 'Únete a la comunidad' : 'Acceso a tu cuenta'}</span><h2>${register ? 'Crea tu cuenta.' : 'Qué bueno verte.'}</h2><p class="muted">${register ? 'Compra, guarda favoritos y sigue tus pedidos en un solo lugar.' : 'Ingresa para continuar con tu cuenta de TechMarket.'}</p>${register ? '<div class="form-row"><div class="field"><label>Nombre</label><input placeholder="Alex" /></div><div class="field"><label>Apellidos</label><input placeholder="García" /></div></div>' : ''}<div class="field"><label>Correo electrónico</label><input type="email" placeholder="tu@correo.com" /></div><div class="field"><label>Contraseña</label><input type="password" placeholder="••••••••" /></div>${register ? '<div class="field"><label>¿Cómo quieres usar TechMarket?</label><select><option>Comprar productos</option><option>Vender productos</option></select></div>' : '<label class="check"><input type="checkbox" /> Recordarme en este dispositivo <button class="text-button" data-view="forgot-password">¿Olvidaste tu contraseña?</button></label>'}<button class="btn btn-primary auth-submit" data-action="login">${register ? 'Crear cuenta' : 'Iniciar sesión'}</button><p class="auth-foot">${register ? '¿Ya tienes una cuenta?' : '¿Todavía no tienes cuenta?'} <button class="link-arrow" data-view="${register ? 'login' : 'register'}">${register ? 'Inicia sesión' : 'Regístrate aquí'}</button></p></section></div>`;
+  const fields = register ? `
+    <div class="form-row">
+      ${field('firstName', 'Nombre', 'text', 'Alex', 'given-name', 'maxlength="70"')}
+      ${field('lastName', 'Apellidos', 'text', 'García', 'family-name', 'maxlength="70"')}
+    </div>${email()}${password('password', 'Contraseña', 'new-password')}
+    ${password('confirm', 'Confirmar contraseña', 'new-password')}
+    <p class="auth-helper">Las cuentas nuevas se crean con rol de comprador. No se realizan pagos reales.</p>`
+    : `${email()}${password()}<div class="auth-secondary"><button type="button" class="text-button" data-view="forgot-password">¿Olvidaste tu contraseña?</button></div>`;
+  const form = `<form data-auth-form="${register ? 'register' : 'login'}" novalidate>
+    ${fields}<div class="auth-feedback" data-auth-feedback role="alert" aria-live="polite" hidden></div>
+    <button type="submit" class="btn btn-primary auth-submit">${register ? 'Crear cuenta' : 'Iniciar sesión'}</button>
+  </form>`;
+  return shell(register ? 'Únete a la comunidad' : 'Acceso a tu cuenta',
+    register ? 'Crea tu cuenta.' : 'Qué bueno verte.',
+    register ? 'Compra y consulta tus pedidos en un mismo lugar.' : 'Ingresa con tu cuenta para continuar.',
+    form,
+    `${register ? '¿Ya tienes una cuenta?' : '¿Todavía no tienes cuenta?'} <button type="button" class="link-arrow" data-view="${register ? 'login' : 'register'}">${register ? 'Inicia sesión' : 'Regístrate aquí'}</button>`);
 }
 
 export function forgotPasswordView() {
-  return `<div class="page auth-layout"><section class="auth-card"><div class="brand" style="margin-bottom:28px"><span class="brand-mark">${icons.bolt}</span><span>TechMarket</span></div><span class="eyebrow">Recuperar acceso</span><h2>Cambia tu contraseña.</h2><p class="muted">Escribe tu correo y define una nueva contraseña para recuperar tu cuenta.</p><div class="field"><label>Correo electrónico</label><input type="email" placeholder="tu@correo.com" /></div><div class="field"><label>Nueva contraseña</label><input type="password" placeholder="Mínimo 8 caracteres" /></div><div class="field"><label>Confirmar contraseña</label><input type="password" placeholder="Repite tu contraseña" /></div><button class="btn btn-primary auth-submit" data-action="reset-password">Actualizar contraseña</button><p class="auth-foot"><button class="link-arrow" data-view="login">Volver a iniciar sesión</button></p></section></div>`;
+  const query = window.location.hash.split('?')[1] || window.location.search.replace(/^\?/, '');
+  const token = new URLSearchParams(query).get('token');
+  const reset = Boolean(token);
+  const content = `<form data-auth-form="${reset ? 'reset' : 'forgot'}" novalidate>
+    ${reset ? `${password('password', 'Nueva contraseña', 'new-password')}${password('confirm', 'Confirmar nueva contraseña', 'new-password')}` : email()}
+    <div class="auth-feedback" data-auth-feedback role="alert" aria-live="polite" hidden></div>
+    <button class="btn btn-primary auth-submit" type="submit">${reset ? 'Cambiar contraseña' : 'Solicitar recuperación'}</button>
+  </form>`;
+  return shell('Recuperar acceso', reset ? 'Define tu nueva contraseña.' : 'Recupera tu cuenta.',
+    reset ? 'El enlace tiene vigencia limitada y solo puede usarse una vez.' : 'Te indicaremos cómo restablecer tu contraseña. El servidor indicará cómo recuperar el acceso cuando esté habilitado el módulo de recuperación.',
+    content, '<button type="button" class="link-arrow" data-view="login">Volver a iniciar sesión</button>');
 }

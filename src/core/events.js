@@ -31,15 +31,13 @@ document.addEventListener('click', (event) => {
   if (action === 'remove') { state.cart = state.cart.filter(p => p.id !== Number(actionEl.dataset.id)); render(); return; }
   if (action === 'cart-plus' || action === 'cart-minus') { const id = Number(actionEl.dataset.id); state.qty[id] = Math.max(1, (state.qty[id] || 1) + (action === 'cart-plus' ? 1 : -1)); render(); return; }
   if (action === 'qty-plus' || action === 'qty-minus') { showToast('Cantidad actualizada'); return; }
-  if (action === 'login') { showToast('Sesión iniciada correctamente'); setTimeout(() => setView('catalog'), 450); return; }
-  if (action === 'reset-password') { showToast('Contraseña actualizada correctamente'); setTimeout(() => setView('login'), 700); return; }
   if (action === 'new-product') { state.modal = 'product'; render(); return; }
   if (action === 'close-modal') { state.modal = null; render(); return; }
   if (action === 'save-product') { state.modal = null; render(); showToast('Publicación guardada. Lista para conectarse con el backend.'); return; }
-  if (action === 'download-pdf') { downloadInvoicePdf(); showToast('Factura PDF descargada'); return; }
+  if (action === 'download-pdf') { if (!state.invoice) { showToast('No hay factura seleccionada'); return; } downloadInvoicePdf(); showToast('Factura PDF descargada'); return; }
   if (action === 'print-invoice') {
     const previousTitle = document.title;
-    document.title = 'Factura-TechMarket-TM-2026-00842';
+    document.title = `Factura-TechMarket-${state.invoice?.number || 'sin-factura'}`;
     window.setTimeout(() => { window.print(); document.title = previousTitle; }, 80);
     return;
   }
@@ -47,4 +45,4 @@ document.addEventListener('click', (event) => {
   if (action === 'search') { setView('catalog'); setTimeout(() => document.querySelector('#catalog-search')?.focus(), 100); }
 });
 
-window.addEventListener('hashchange', () => { const next = window.location.hash.replace('#/', '') || 'home'; if (validViews.includes(next) && next !== state.view) setView(next); });
+window.addEventListener('hashchange', () => { const next = window.location.hash.replace('#/', '').split('?')[0] || 'home'; if (validViews.includes(next) && next !== state.view) { state.view = next; render(); } });
