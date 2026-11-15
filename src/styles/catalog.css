@@ -1,0 +1,30 @@
+/* Catálogo: encabezado, buscador, filtros y orden */
+
+@media (max-width: 860px) {
+  .catalog-head { flex-direction: column; align-items: stretch; gap: 16px; }
+  .catalog-head h1 { font-size: 34px; }
+  .search-box { width: 100%; padding: 9px 9px 9px 14px; }
+  .search-box input { font-size: 15px; }
+
+  .catalog-toolbar {
+    position: sticky;
+    top: 68px;
+    z-index: 10;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin: 0 -5vw 18px;
+    padding: 10px 5vw;
+    background: var(--soft);
+    border-bottom: 1px solid var(--line);
+  }
+  .filter-pills { width: 100%; scrollbar-width: none; }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .filter-pill { padding: 9px 14px; font-size: 13px; }
+  .catalog-toolbar .sort-select { width: 100%; padding: 10px 12px; font-size: 13px; }
+}
+
+@media (max-width: 600px) {
+  .catalog-head h1 { font-size: 28px; }
+  .catalog-head p { font-size: 14px; }
+}
