@@ -1,19 +1,95 @@
-import { icons, products } from '../core/data.js';
+import { icons } from '../core/data.js';
 import { state } from '../core/state.js';
 import { money, escapeHtml } from '../core/utils.js';
+import { kpiCard, panel, dataTable, productCell, statusBadge, actionMenu, verticalBars } from '../components/panel.js';
+import { rankingPanel } from '../components/rankingPanel.js';
+import { salesTrends, trendOptions } from '../core/dashboard-data.js';
+import { ordersView, reviewsView, salesSummary, sellerProducts, sellerSales } from '../core/dashboard-selectors.js';
+import '../styles/dashboard.css';
 import '../styles/seller.css';
-
+const cardGrid = (sellerName) => {
+  const active = sellerProducts(sellerName);
+  const { total } = salesSummary(sellerSales(sellerName));
+  const records = ordersView();
+  const rating = (reviewsView().reduce((sum, review) => sum + review.rating, 0) / (reviewsView().length || 1)).toFixed(1);
+  const lowStock = active.filter((product) => product.stock < 6).length;
+  return `<div class="stats-grid">
+    ${kpiCard({ id: 'revenue', label: 'Ventas del mes', icon: icons.chart, value: money(total), hint: 'Desglose por pedido y producto' })}
+    ${kpiCard({ id: 'orders', label: 'Pedidos', icon: icons.package, value: String(records.length), hint: `${records.filter((order) => order.status !== 'Entregado').length} por enviar`, tone: 'teal' })}
+    ${kpiCard({ id: 'products', label: 'Productos activos', icon: icons.tag, value: String(active.length), hint: `${lowStock} con stock bajo`, tone: 'blue' })}
+    ${kpiCard({ id: 'reviews', label: 'Calificación', icon: icons.star, value: `${rating}/5`, hint: `${reviewsView().length} reseñas`, tone: 'gold' })}
+  </div>`;
+};
+const performancePanel = (range) => {
+  const entries = salesTrends[range] ?? salesTrends.week;
+  const select = `<select class="sort-select" id="seller-range" aria-label="Periodo de ventas">
+    ${trendOptions.map(({ value, label }) => `<option value="${value}" ${range === value ? 'selected' : ''}>${label}</option>`).join('')}
+  </select>`;
+  return panel({
+    title: 'Rendimiento de ventas',
+    subtitle: 'Ingresos por día del periodo',
+    action: select,
+    content: verticalBars(entries, entries.length - 1),
+  });
+};
+const recentSalesPanel = (sellerName) => {
+  const rows = sellerSales(sellerName).slice(0, 4).map((sale) => [
+    productCell(sale.product, `#${sale.id}`),
+    statusBadge(sale.status, sale.tone),
+    money(sale.amount),
+  ]);
+  const content = rows.length
+    ? dataTable({ columns: ['Producto', 'Estado', 'Total'], rows })
+    : '<p class="muted">Aún no hay ventas registradas.</p>';
+  return panel({ title: 'Ventas recientes', action: '<button class="link-arrow" data-detail="revenue">Ver todo</button>', className: 'panel-scroll', content });
+};
+const catalogPanel = (sellerName, openMenu) => {
+  const rows = sellerProducts(sellerName).map((product) => [
+    productCell(product),
+    String(product.stock),
+    money(product.price),
+    statusBadge(product.stock < 6 ? 'Stock bajo' : 'Activo', product.stock < 6 ? 'orange' : 'green'),
+    actionMenu({
+      id: `seller-${product.id}`,
+      open: openMenu === `seller-${product.id}`,
+      items: [
+        { label: 'Editar producto', action: 'edit-product', id: product.id },
+        { label: 'Ver publicación', action: 'view-product', id: product.id },
+        { label: 'Desactivar', action: 'toggle-product', id: product.id, danger: true },
+      ],
+    }),
+  ]);
+  return panel({
+    title: 'Mis productos',
+    action: '<button class="link-arrow" data-action="new-product">Gestionar catálogo</button>',
+    className: 'panel-scroll catalog-panel',
+    content: dataTable({ columns: ['Producto', 'Stock', 'Precio', 'Estado', ''], rows }),
+  });
+};
 export function sellerView() {
-  const chartData = { '7': [['Lun', 48], ['Mar', 70], ['Mié', 56], ['Jue', 84], ['Vie', 64], ['Sáb', 93], ['Dom', 74]], '30': [['S1', 54], ['S2', 68], ['S3', 61], ['S4', 86], ['S5', 74], ['S6', 92]], quarter: [['Ene', 58], ['Feb', 72], ['Mar', 66], ['Abr', 88], ['May', 78], ['Jun', 94]], year: [['2023', 55], ['2024', 70], ['2025', 82], ['2026', 96]] }[state.salesRange] || [];
-  return `<div class="page"><div class="dashboard-title"><div><span class="eyebrow">Espacio de trabajo</span><h1>Hola, Nexo Digital.</h1><p style="margin:0">Aquí tienes una vista rápida de tu operación.</p></div><div class="row gap-12"><span class="role-chip">${icons.tag} Panel de vendedor</span><button class="btn btn-primary btn-small" data-action="new-product">${icons.plus} Nuevo producto</button></div></div><div class="stats-grid"><div class="stat-card"><div class="stat-top"><span>Ventas del mes</span><span class="stat-icon">${icons.chart}</span></div><div class="stat-value">$48,290</div><span class="stat-trend">↑ 18.4% vs. mes pasado</span></div><div class="stat-card"><div class="stat-top"><span>Pedidos</span><span class="stat-icon">${icons.package}</span></div><div class="stat-value">126</div><span class="stat-trend">↑ 12 nuevos esta semana</span></div><div class="stat-card"><div class="stat-top"><span>Productos activos</span><span class="stat-icon">${icons.tag}</span></div><div class="stat-value">24</div><span class="stat-trend">3 por debajo de stock</span></div><div class="stat-card"><div class="stat-top"><span>Calificación</span><span class="stat-icon">★</span></div><div class="stat-value">4.8/5</div><span class="stat-trend">↑ 0.2 este mes</span></div></div><div class="dashboard-grid"><section class="panel panel-pad"><div class="panel-title"><h3>Rendimiento de ventas</h3><select class="sort-select" id="seller-range"><option value="7" ${state.salesRange === '7' ? 'selected' : ''}>Últimos 7 días</option><option value="30" ${state.salesRange === '30' ? 'selected' : ''}>Últimos 30 días</option><option value="quarter" ${state.salesRange === 'quarter' ? 'selected' : ''}>Este trimestre</option><option value="year" ${state.salesRange === 'year' ? 'selected' : ''}>Este año</option></select></div><div class="bar-chart">${chartData.map(([day, height], i) => `<div class="bar-col"><div class="bar ${i === 5 ? 'highlight' : ''}" style="height:${height}%"></div><span>${day}</span></div>`).join('')}</div></section><section class="panel panel-pad"><div class="panel-title"><h3>Ventas recientes</h3><button class="link-arrow" data-action="toast">Ver todas</button></div><div class="table-wrap dashboard-table-wrap"><table class="data-table dashboard-table"><thead><tr><th>Producto</th><th>Estado</th><th>Total</th></tr></thead><tbody>${products.slice(0, 3).map((p, i) => `<tr><td><div class="mini-product"><div class="mini-thumb"><img src="${p.image}" alt="" /></div><div><strong>${p.name}</strong><span>#TM-00${842-i}</span></div></div></td><td><span class="status ${i === 2 ? 'orange' : 'green'}">${i === 2 ? 'En camino' : 'Completado'}</span></td><td>${money(p.price)}</td></tr>`).join('')}</tbody></table></div></section></div><section class="panel panel-pad" style="margin-top:20px"><div class="panel-title"><h3>Mis productos</h3><button class="link-arrow" data-action="new-product">Gestionar catálogo</button></div><div class="table-wrap dashboard-table-wrap"><table class="data-table dashboard-table"><thead><tr><th>Producto</th><th>Stock</th><th>Precio</th><th>Estado</th><th></th></tr></thead><tbody>${products.slice(0, 4).map((p, i) => `<tr><td><div class="mini-product"><div class="mini-thumb"><img src="${p.image}" alt="" /></div><div><strong>${p.name}</strong><span>${p.category}</span></div></div></td><td>${p.stock}</td><td>${money(p.price)}</td><td><span class="status ${p.stock < 6 ? 'orange' : 'green'}">${p.stock < 6 ? 'Stock bajo' : 'Activo'}</span></td><td><div class="menu-anchor"><button class="icon-button table-action" data-action="toggle-menu" data-menu="seller-${p.id}" aria-label="Más acciones">${icons.more}</button>${state.openMenu === `seller-${p.id}` ? `<div class="action-menu"><button data-action="edit-product" data-id="${p.id}">Editar producto</button><button data-action="view-product" data-id="${p.id}">Ver publicación</button><button class="danger-action" data-action="toast">Desactivar</button></div>` : ''}</div></td></tr>`).join('')}</tbody></table></div></section></div>`;
-}
-
-export function editProductView() {
-  const p = state.selected || products[0];
-  return `<div class="page"><button class="link-arrow" data-view="${state.view === 'edit-product' ? (state.adminTab === 'products' ? 'admin' : 'seller') : 'seller'}" style="margin-bottom:25px">← Volver al panel</button><div class="form-page-head"><span class="eyebrow">${state.adminTab === 'products' ? 'Administración de productos' : 'Catálogo del vendedor'}</span><h1>Editar producto.</h1><p>Actualiza la información de <strong>${escapeHtml(p.name)}</strong> y guarda los cambios del catálogo.</p></div><section class="panel panel-pad product-edit-card"><div class="form-row"><div class="field"><label>Nombre del producto</label><input value="${escapeHtml(p.name)}" /></div><div class="field"><label>Categoría</label><select><option>${escapeHtml(p.category)}</option><option>Laptops</option><option>Audio</option><option>Periféricos</option><option>Monitores</option><option>Componentes</option></select></div></div><div class="form-row"><div class="field"><label>Precio</label><input type="number" value="${p.price}" /></div><div class="field"><label>Stock</label><input type="number" value="${p.stock}" /></div></div><div class="field"><label>Descripción</label><textarea rows="5">${escapeHtml(p.description)}</textarea></div><div class="edit-product-actions"><button class="btn btn-outline" data-view="${state.adminTab === 'products' ? 'admin' : 'seller'}">Cancelar</button><button class="btn btn-primary" data-action="save-edit">Guardar cambios</button></div></section></div>`;
-}
-
-export function productModal() {
-  if (state.modal !== 'product') return '';
-  return `<div class="modal-backdrop" data-action="close-modal"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="event.stopPropagation()"><div class="modal-head"><div><span class="eyebrow">Panel de vendedor</span><h2 id="modal-title">Nuevo producto</h2></div><button class="icon-button" data-action="close-modal" aria-label="Cerrar">×</button></div><p class="muted">Publica una nueva oferta en tu catálogo. En producción, este formulario se conectará con <code>POST /seller/products</code>.</p><div class="form-row"><div class="field"><label>Nombre del producto</label><input placeholder="Ej. ASUS Zenbook 14" /></div><div class="field"><label>Categoría</label><select><option>Laptops</option><option>Audio</option><option>Periféricos</option><option>Monitores</option><option>Componentes</option></select></div></div><div class="form-row"><div class="field"><label>Precio</label><input type="number" placeholder="24999" /></div><div class="field"><label>Stock inicial</label><input type="number" placeholder="10" /></div></div><div class="field"><label>Descripción</label><textarea rows="3" placeholder="Describe las características principales..."></textarea></div><div class="modal-actions"><button class="btn btn-outline" data-action="close-modal">Cancelar</button><button class="btn btn-primary" data-action="save-product">Guardar publicación ${icons.arrow}</button></div></section></div>`;
+  const sellerName = state.profile.storeName;
+  return `<div class="page dashboard-page">
+    <div class="dashboard-title">
+      <div>
+        <h1><button class="heading-link" data-navigate="profile">Hola, ${escapeHtml(sellerName)}.</button></h1>
+        <p class="page-description">Resumen de tu tienda.</p>
+      </div>
+      <div class="row gap-12 dashboard-actions">
+        <span class="role-chip">${icons.tag} Panel de vendedor</span>
+        <button class="btn btn-primary" data-action="new-product">${icons.plus}<span>Nuevo producto</span></button>
+      </div>
+    </div>
+    ${cardGrid(sellerName)}
+    <div class="dashboard-grid">
+      ${performancePanel(state.dashboard.range)}
+      ${recentSalesPanel(sellerName)}
+    </div>
+    ${rankingPanel({
+      records: sellerSales(sellerName),
+      catalog: sellerProducts(sellerName),
+      action: '<button class="link-arrow" data-detail="revenue">Ver desglose completo</button>',
+      emptyWorst: 'Todos tus productos vendieron en el periodo.',
+    })}
+    ${catalogPanel(sellerName, state.dashboard.menu)}
+  </div>`;
 }
