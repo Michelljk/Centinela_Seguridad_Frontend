@@ -1,0 +1,16 @@
+/* Panel de vendedor: desglose de reseñas y tabla de catálogo. */
+.review-score { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border: 1px solid var(--mint); border-radius: 12px; background: #f5fcfa; }
+.review-score strong { font-family: 'Space Grotesk'; font-size: 28px; }
+.review-score span { color: #d28a15; letter-spacing: .08em; }
+.review-score small { color: var(--muted); font-size: 11px; margin-left: auto; text-align: right; }
+.review-list { display: grid; gap: 11px; }
+.review-entry { padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+.review-entry strong { color: #d28a15; letter-spacing: .06em; font-size: 13px; }
+.review-entry p { margin: 8px 0 6px; font-size: 13px; color: var(--ink); }
+.review-entry small, .review-entry time { font-size: 11px; }
+
+.catalog-panel .table-wrap { margin: 0 -6px; padding: 0 6px; }
+
+@media (max-width: 700px) {
+  .catalog-panel .table-wrap { border-radius: 8px; }
+}
