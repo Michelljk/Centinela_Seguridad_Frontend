@@ -3,6 +3,7 @@ import '../styles.css';
 import './core/events.js';
 import './core/auth-events.js';
 import './core/shop-events.js';
+import './core/dashboard-events.js';
 
 import { render } from './core/router.js';
 import { synchronizeCatalog } from './core/catalog-api.js';
@@ -28,3 +29,5 @@ if (state.view === 'invoices' && session.token) {
       console.error('No se pudo cargar el historial:', error);
     });
 }
+
+
