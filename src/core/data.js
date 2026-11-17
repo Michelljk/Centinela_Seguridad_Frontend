@@ -17,7 +17,15 @@ export const icons = {
   print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>'
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>',
+  // Iconos del panel de vendedor y de administración.
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3Z"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v9M8 20h8"/><circle cx="12" cy="18" r="1"/></svg>',
+  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 18 5-5 3 3 3-2 3 3"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>'
 };
 
 export const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=84`;
@@ -29,3 +37,6 @@ export const products = [
   { id: 5, name: 'GeForce RTX 4070 Super', category: 'Componentes', price: 13999, oldPrice: null, rating: '4.9', reviews: 21, stock: 4, seller: 'PC Forge', image: img('photo-1591488320449-011701bb6704'), tag: 'Top ventas', description: 'Gráficos de nueva generación para gaming en 1440p y creación de contenido.', specs: [['Memoria', '12 GB GDDR6X'], ['Interfaz', 'PCIe 4.0'], ['Ray tracing', '3ª generación'], ['Garantía', '36 meses']] },
   { id: 6, name: 'Logitech MX Master 3S', category: 'Periféricos', price: 1899, oldPrice: null, rating: '4.8', reviews: 67, stock: 16, seller: 'Nexo Digital', image: img('photo-1527814050087-3793815479db'), tag: null, description: 'Precisión, ergonomía y flujo de trabajo sin límites para tu escritorio.', specs: [['Sensor', '8000 DPI'], ['Conexión', 'Bluetooth / USB'], ['Botones', '7 personalizables'], ['Batería', '70 días']] }
 ];
+
+export const categories = ['Laptops', 'Audio', 'Periféricos', 'Monitores', 'Componentes'];
+export const findProduct = (id) => products.find((product) => product.id === Number(id));
