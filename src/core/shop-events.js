@@ -4,6 +4,7 @@ import { createOrder, listInvoices, fetchInvoice } from './shop-api.js';
 import { synchronizeCatalog } from './catalog-api.js';
 import { setView } from './router.js';
 import { showToast } from './utils.js';
+import { cargarLibreta, prepararSeleccion, direccionPorId, metodoPorId } from './perfil-api.js';
 
 let buying = false;
 
@@ -21,12 +22,22 @@ document.addEventListener('click', async (event) => {
     if (!state.catalogSynced) { showToast('Catálogo sin conexión a PostgreSQL. Verifica la API.'); return; }
     const items = state.cart.map(p => ({ id: p.id, quantity: state.qty[p.id] || 1 }));
     if (!items.length) return;
+    // Faltantes típicos de una cuenta nueva: se resuelve antes de llegar al servidor.
+    await cargarLibreta().catch(() => {});
+    prepararSeleccion();
+    if (!state.seleccion.direccionId) { showToast('Guarda tu dirección de envío para poder recibir el pedido.'); setView('profile'); return; }
+    if (!state.seleccion.metodoPagoId) { showToast('Agrega y confirma un método de pago en tu perfil.'); setView('profile'); return; }
+    const extras = {
+      direccionId: state.seleccion.direccionId,
+      metodoPagoId: state.seleccion.metodoPagoId,
+    };
+    if (state.seleccion.nota) extras.nota = state.seleccion.nota;
     buying = true;
     button.disabled = true;
     const oldLabel = button.textContent;
     button.textContent = 'Confirmando pedido...';
     try {
-      const result = await createOrder(items);
+      const result = await createOrder(items, extras);
       state.cart = [];
       state.qty = {};
       if (result.invoice) {
@@ -46,7 +57,11 @@ document.addEventListener('click', async (event) => {
         state.invoiceHistory = (await listInvoices()).invoices || [];
         setView('invoices');
       }
-      if (state.view === 'invoice') showToast('Pedido registrado correctamente. No se efectuó ningún pago real.');
+      if (state.view === 'invoice') {
+        const direccion = direccionPorId(extras.direccionId);
+        const metodo = metodoPorId(extras.metodoPagoId);
+        showToast(`Pedido registrado. ${direccion ? `Se enviará a ${direccion.alias}. ` : ''}${metodo ? `Pago con ${metodo.detalle}.` : ''}`);
+      }
       synchronizeCatalog();
     } catch (err) {
       showToast(err.message);
@@ -67,3 +82,15 @@ document.addEventListener('click', async (event) => {
     } catch (err) { showToast(err.message); }
   }
 }, true);
+
+// radios del bloque "Entrega y pago": guardan la elección sin recargar la vista.
+document.addEventListener('change', (event) => {
+  const control = event.target.closest('[data-seleccion]');
+  if (!control) return;
+  const clave = control.dataset.seleccion;
+  state.seleccion[clave] = clave === 'nota' ? control.value : Number(control.value);
+  document.querySelectorAll('.checkout-option').forEach((opcion) => {
+    const radio = opcion.querySelector('input');
+    opcion.classList.toggle('is-selected', Boolean(radio?.checked));
+  });
+});
