@@ -23,6 +23,8 @@ export function reportReviewView() {
         <h3>${escapeHtml(report.subject)}</h3>
         <p><strong>Motivo:</strong> ${escapeHtml(report.reason)}</p>
         <p><strong>Reportado por:</strong> ${escapeHtml(report.reporter)} · ${escapeHtml(report.date)}</p>
+        <p><strong>Tipo:</strong> ${escapeHtml(report.tipo ?? 'producto')} · <strong>Referencia:</strong> #${escapeHtml(String(report.referencia ?? '—'))}${report.responsable ? ` · <strong>Responsable:</strong> ${escapeHtml(report.responsable)}` : ''}</p>
+        ${report.resolucion ? `<p><strong>Resolución anterior:</strong> ${escapeHtml(report.resolucion)}${report.resueltoEn ? ` · ${escapeHtml(report.resueltoEn)}` : ''}</p>` : ''}
       </div>
       <form data-report-form class="report-form">
         <div class="field">
@@ -31,7 +33,8 @@ export function reportReviewView() {
         </div>
         <div class="field">
           <label for="report-notes">Notas del administrador</label>
-          <textarea id="report-notes" name="notes" rows="5" placeholder="Escribe la decisión y las observaciones..."></textarea>
+          <textarea id="report-notes" name="notes" rows="5" placeholder="Escribe la decisión y las observaciones..." required minlength="5"></textarea>
+          <small class="muted">"Marcar como resuelto" cierra el reporte y requiere una nota; las otras dos opciones lo dejan en revisión.</small>
         </div>
         <div class="form-actions">
           <button type="button" class="btn btn-outline" data-navigate="admin">Cancelar</button>
