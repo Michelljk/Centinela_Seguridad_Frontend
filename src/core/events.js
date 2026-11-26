@@ -1,4 +1,5 @@
 import { products } from './data.js';
+import { session } from './session.js';
 import { state, validViews } from './state.js';
 import { showToast } from './utils.js';
 import { setView, render } from './router.js';
@@ -17,7 +18,7 @@ document.addEventListener('click', (event) => {
   const actionEl = event.target.closest('[data-action]');
   if (!actionEl) return;
   const action = actionEl.dataset.action;
-  if (action === 'add' || action === 'add-detail') { const p = action === 'add' ? products.find(x => x.id === Number(actionEl.dataset.id)) : state.selected; if (p && !state.cart.some(x => x.id === p.id)) { state.cart.push(p); state.qty[p.id] = 1; } showToast(`${p.name} se agregó al carrito`); render(); return; }
+  if (action === 'add' || action === 'add-detail') { if (!session.token) { setView('login'); showToast('Inicia sesión para usar tu carrito.'); return; } const p = action === 'add' ? products.find(x => x.id === Number(actionEl.dataset.id)) : state.selected; if (p && !state.cart.some(x => x.id === p.id)) { state.cart.push(p); state.qty[p.id] = 1; } showToast(`${p.name} se agregó al carrito`); render(); return; }
   if (action === 'remove') { state.cart = state.cart.filter(p => p.id !== Number(actionEl.dataset.id)); render(); return; }
   if (action === 'cart-plus' || action === 'cart-minus') { const id = Number(actionEl.dataset.id); state.qty[id] = Math.max(1, (state.qty[id] || 1) + (action === 'cart-plus' ? 1 : -1)); render(); return; }
   if (action === 'qty-plus' || action === 'qty-minus') { showToast('Cantidad actualizada'); return; }
@@ -30,4 +31,9 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'search') { setView('catalog'); setTimeout(() => document.querySelector('#catalog-search')?.focus(), 100); }
 });
-window.addEventListener('hashchange', () => { const next = window.location.hash.replace('#/', '').split('?')[0] || 'home'; if (validViews.includes(next) && next !== state.view) { state.view = next; if (next === 'seller' || next === 'admin') state.dashboard.role = next; render(); } });
+// El hash puede cambiar por el historial del navegador o por un enlace directo.
+// Se enruta por setView para conservar las guardas de rol y la carga de datos.
+window.addEventListener('hashchange', () => {
+  const next = window.location.hash.replace('#/', '').split('?')[0] || 'home';
+  if (validViews.includes(next) && next !== state.view) setView(next);
+});
