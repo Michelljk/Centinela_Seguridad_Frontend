@@ -1,7 +1,16 @@
 import { products } from './data.js';
-// Datos de demostración de los paneles. El catálogo y los pedidos reales vienen de la API;
-// estas colecciones alimentan las vistas de vendedor y administración mientras no existan
-// los endpoints /seller/* y /admin/*.
+// Colecciones que alimentan los paneles de vendedor y administración.
+// Con la API conectada, src/core/dashboard-api.js reemplaza su contenido en sitio
+// (splice) con los datos reales de PostgreSQL; sin sesión o si el backend está
+// apagado, conservan los valores de demostración para poder revisar el diseño.
+
+// Estado de la fuente de datos, mostrado en la cabecera de los paneles.
+export const panelEstado = { fuente: 'demo', cargando: false, error: null, ultimo: null };
+
+// Inventario gestionable: incluye publicaciones pausadas y las propias del vendedor.
+// Se rellena desde GET /api/products/manage.
+export const inventario = [];
+
 export const adminMetrics = {
   revenue: 284600,
   revenueChange: 24.8,
@@ -51,11 +60,11 @@ export const reviews = [
 ];
 export const users = [
   { id: 1, name: 'Alex García', email: 'alex.garcia@correo.com', role: 'Comprador', registered: '2026-11-13', status: 'Activo' },
-  { id: 2, name: 'Nexo Digital', email: 'ventas@nexodigital.mx', role: 'Vendedor', registered: '2026-11-12', status: 'Activo' },
+  { id: 2, name: 'Nexo Digital', email: 'vendedor@correo.com', role: 'Vendedor', registered: '2026-11-12', status: 'Activo' },
   { id: 3, name: 'María López', email: 'maria.lopez@correo.com', role: 'Vendedor', registered: '2026-11-08', status: 'Pendiente' },
   { id: 4, name: 'Carlos Ruiz', email: 'carlos.ruiz@correo.com', role: 'Comprador', registered: '2026-11-07', status: 'Activo' },
   { id: 5, name: 'Lucía Morales', email: 'lucia.morales@correo.com', role: 'Comprador', registered: '2026-11-04', status: 'Activo' },
-  { id: 6, name: 'Pixel Store', email: 'hola@pixelstore.mx', role: 'Vendedor', registered: '2026-10-30', status: 'Inactivo' },
+  { id: 6, name: 'Pixel Store', email: 'pixelstore@correo.com', role: 'Vendedor', registered: '2026-10-30', status: 'Inactivo' },
 ];
 export const reports = [
   { id: 1, subject: 'Publicación #1248', reason: 'La imagen no coincide con la descripción.', reporter: 'Nexo Digital', date: '2026-11-12', status: 'Abierto' },
@@ -63,10 +72,40 @@ export const reports = [
   { id: 3, subject: 'Publicación #1170', reason: 'Producto duplicado en el catálogo.', reporter: 'María López', date: '2026-11-09', status: 'Abierto' },
   { id: 4, subject: 'Pedido #0790', reason: 'El comprador no recibió el artículo.', reporter: 'Diego Reyes', date: '2026-11-08', status: 'Resuelto' },
 ];
-export const getProduct = (productId) => products.find((product) => product.id === Number(productId));
+// Primero el inventario gestionable (ahí están las pausadas), luego el catálogo público.
+export const getProduct = (productId) => {
+  const id = Number(productId);
+  return inventario.find((product) => product.id === id) ?? products.find((product) => product.id === id);
+};
 export const statusClass = (status) => {
   const normalized = String(status).toLowerCase();
   if (['completado', 'entregado', 'activo', 'publicado', 'resuelto'].includes(normalized)) return 'green';
   if (['abierto', 'en revisión', 'pendiente'].includes(normalized)) return 'orange';
   return 'red';
+};
+
+// Copia de los valores iniciales para volver a ellos si la API deja de responder.
+const DEMO = {
+  adminMetrics: { ...adminMetrics },
+  salesTrends: Object.fromEntries(Object.entries(salesTrends).map(([clave, valor]) => [clave, valor.map((punto) => [...punto])])),
+  sales: sales.map((registro) => ({ ...registro })),
+  orders: orders.map((registro) => ({ ...registro })),
+  reviews: reviews.map((registro) => ({ ...registro })),
+  users: users.map((registro) => ({ ...registro })),
+  reports: reports.map((registro) => ({ ...registro })),
+};
+
+// Sustituye el contenido en sitio para no romper las importaciones ya hechas.
+const rellenar = (destino, origen) => destino.splice(0, destino.length, ...origen.map((registro) => ({ ...registro })));
+
+export const restaurarDemo = () => {
+  Object.assign(adminMetrics, DEMO.adminMetrics);
+  Object.keys(DEMO.salesTrends).forEach((clave) => { salesTrends[clave] = DEMO.salesTrends[clave].map((punto) => [...punto]); });
+  rellenar(sales, DEMO.sales);
+  rellenar(orders, DEMO.orders);
+  rellenar(reviews, DEMO.reviews);
+  rellenar(users, DEMO.users);
+  rellenar(reports, DEMO.reports);
+  inventario.splice(0, inventario.length);
+  panelEstado.fuente = 'demo';
 };
