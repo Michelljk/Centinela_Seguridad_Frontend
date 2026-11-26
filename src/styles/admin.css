@@ -1,3 +1,13 @@
+
+/* panel de peticiones pendientes */
+.admin-pending { border-left: 4px solid var(--teal); }
+.pending-shop { display: grid; gap: 3px; }
+.pending-table .mini-note { font-size: 11px; color: var(--muted); }
+.pending-table .cell-strong { font-weight: 600; }
+.tab-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 7px;
+  padding: 0 6px; border-radius: 999px; background: var(--teal); color: #fff; font-size: 11px; font-weight: 700; }
+.btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-teal:hover { background: var(--teal-deep); border-color: var(--teal-deep); }
 /* Panel de administración: pestañas, ficha de usuario y revisión de reportes. */
 .admin-panel { margin-top: 20px; }
 .admin-tabs {
