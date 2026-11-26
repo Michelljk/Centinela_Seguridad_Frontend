@@ -1,6 +1,6 @@
-const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
-const compactCurrency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', notation: 'compact', maximumFractionDigits: 1 });
-const number = new Intl.NumberFormat('es-MX');
+const currency = new Intl.NumberFormat('es-SV', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+const compactCurrency = new Intl.NumberFormat('es-SV', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
+const number = new Intl.NumberFormat('es-SV');
 export const money = (value) => currency.format(Number(value) || 0);
 // Formato corto ($284.6k) para las tarjetas KPI de los paneles.
 export const compactMoney = (value) => compactCurrency.format(Number(value) || 0).replace(/\s+(?=k)/, '');

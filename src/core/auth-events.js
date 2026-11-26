@@ -1,7 +1,11 @@
 import { authRequest } from './auth-api.js';
 import { session, setSession, clearSession, loadSession } from './session.js';
+import { sincronizarCategorias, synchronizeCatalog } from './catalog-api.js';
+import { sincronizarPaneles, puedeGestionar } from './dashboard-api.js';
 import { setView, render } from './router.js';
 import { showToast } from './utils.js';
+import { destinoTrasAcceso } from './roles.js';
+import { cargarLibreta } from './perfil-api.js';
 import { state } from './state.js';
 
 function feedback(form, message, good = false) {
@@ -40,16 +44,33 @@ document.addEventListener('submit', async (event) => {
     if (mode === 'login') {
       const data = await authRequest('login', { correo: fields.email, clave: fields.password });
       setSession(data);
-      setView('catalog');
+      await cargarLibreta().catch(() => {});
+      // Se retoma la pantalla que el visitante intentaba abrir antes del acceso.
+      setView(destinoTrasAcceso() ?? 'catalog');
       showToast(`Bienvenido, ${session.user.name}`);
     } else if (mode === 'register') {
-      const data = await authRequest('register', {
+      const rol = fields.rol === 'vendedor' ? 'vendedor' : 'comprador';
+      const cuerpo = {
         nombre: `${fields.firstName.trim()} ${fields.lastName.trim()}`.trim(),
-        correo: fields.email, clave: fields.password, rol: 'comprador',
-      });
+        correo: fields.email, clave: fields.password, rol,
+      };
+      // El backend oficial ya aceptaba rol y tienda; ahora el formulario los usa.
+      if (rol === 'vendedor') {
+        cuerpo.tienda = (fields.tienda ?? '').trim();
+        if (fields.descripcionTienda) cuerpo.descripcionTienda = fields.descripcionTienda.trim();
+      }
+      if (fields.telefono) cuerpo.telefono = fields.telefono.trim();
+      const data = await authRequest('register', cuerpo);
       setSession(data); // El backend crea una sesión durante el registro.
-      setView('catalog');
-      showToast('Cuenta creada. ¡Ya puedes comprar!');
+      await cargarLibreta().catch(() => {});
+      if (rol === 'vendedor') {
+        setView('seller');
+        showToast('Tienda creada. Un administrador puede aprobarla desde el panel de usuarios.');
+      } else {
+        // El comprador necesita dirección y método de pago antes de su primer pedido.
+        setView('profile');
+        showToast('Cuenta creada. Guarda tu dirección de envío y tu método de pago.');
+      }
     } else if (mode === 'forgot') {
       await authRequest('forgot-password', { correo: fields.email });
       feedback(form, 'Solicitud recibida. Revisa las instrucciones del entorno de laboratorio.', true);
@@ -74,6 +95,18 @@ document.addEventListener('submit', async (event) => {
   }
 });
 
+// El bloque de tienda solo aplica cuando se elige vender.
+document.addEventListener('change', (event) => {
+  const eleccion = event.target.closest('input[name="rol"]');
+  if (!eleccion) return;
+  const extra = document.querySelector('[data-registro-tienda]');
+  const vendedor = eleccion.value === 'vendedor';
+  if (extra) {
+    extra.hidden = !vendedor;
+    extra.querySelectorAll('[data-cond-required]').forEach((campo) => { campo.required = vendedor; });
+  }
+});
+
 document.addEventListener('click', async (event) => {
   const target = event.target.closest('[data-action="logout"]');
   if (!target) return;
@@ -88,4 +121,9 @@ document.addEventListener('click', async (event) => {
   showToast('Sesión cerrada.');
 }, true);
 
-loadSession().then(() => render());
+loadSession().then(async () => {
+  render();
+  if (!session.user) return;
+  await Promise.all([sincronizarCategorias(), synchronizeCatalog()]);
+  if (puedeGestionar()) await sincronizarPaneles({ forzar: true });
+});

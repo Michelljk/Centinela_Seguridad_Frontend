@@ -2,13 +2,13 @@ import { modal } from '../components/modal.js';
 import { summaryStrip, productCell, statusBadge, dataTable } from '../components/panel.js';
 import { escapeHtml, money, initials } from '../core/utils.js';
 import { users } from '../core/dashboard-data.js';
-import { products } from '../core/data.js';
+import { sellerProducts } from '../core/dashboard-selectors.js';
 import { ordersView } from '../core/dashboard-selectors.js';
 import '../styles/dashboard.css';
 const roleOptions = ['Comprador', 'Vendedor', 'Administrador'];
 const activity = (user) => {
   const purchases = ordersView().filter((order) => order.buyer === user.name);
-  const listings = products.filter((product) => product.seller === user.name);
+  const listings = sellerProducts(user.tienda ?? user.name);
   const spent = purchases.reduce((sum, order) => sum + order.amount, 0);
   return { purchases, listings, spent };
 };
@@ -29,10 +29,11 @@ const userContent = (user, editing) => {
   return `${profileCard(user)}
     ${summaryStrip([
       ['Registro', user.registered],
-      ['Compras', `${purchases.length}`],
+      ['Compras', `${user.compras ?? purchases.length}`],
       ['Gastado', money(spent)],
-      ['Publicaciones', `${listings.length}`],
+      ['Publicaciones', `${user.publicaciones ?? listings.length}`],
     ])}
+    ${user.bloqueadoHasta ? `<p class="muted warn">Cuenta bloqueada por intentos fallidos hasta ${escapeHtml(new Date(user.bloqueadoHasta).toLocaleString('es-MX'))}. <button class="link-arrow" data-action="unlock-user" data-id="${user.id}">Desbloquear</button></p>` : ''}
     ${editing ? `<form data-user-form="role" class="user-role-form">
       <div class="field">
         <label for="user-role">Rol del usuario</label>
@@ -45,6 +46,7 @@ const userContent = (user, editing) => {
         <select id="user-status" name="status">
           ${['Activo', 'Pendiente', 'Inactivo'].map((status) => `<option ${status === user.status ? 'selected' : ''}>${status}</option>`).join('')}
         </select>
+        <small class="muted">Los cambios se guardan en PostgreSQL: "Inactivo" suspende la cuenta y cierra sus sesiones.</small>
       </div>
       <button class="btn btn-primary" type="submit">Guardar cambios</button>
     </form>` : ''}

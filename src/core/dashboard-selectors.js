@@ -1,10 +1,15 @@
 import { products } from './data.js';
-import { sales, orders, reviews, statusClass, getProduct } from './dashboard-data.js';
-// Selectores que cruzan el catálogo con las ventas y pedidos de demostración.
-export const sellerProducts = (sellerName) => products.filter((product) => product.seller === sellerName);
+import { sales, orders, reviews, statusClass, getProduct, inventario } from './dashboard-data.js';
+// Selectores que cruzan el catálogo con las ventas y los pedidos.
+// Cuando hay sesión de gestor se usa el inventario de la API (incluye pausadas);
+// sin él, el catálogo público de la maqueta.
+const coleccion = () => (inventario.length ? inventario : products);
+export const sellerProducts = (sellerName) => coleccion().filter((product) => product.seller === sellerName);
 const withProduct = (record) => ({
   ...record,
-  product: getProduct(record.productId) ?? { name: 'Producto', image: '', category: '' },
+  product: getProduct(record.productId) ?? {
+    id: record.productId ?? 0, name: record.productName ?? 'Producto retirado', image: '', category: record.category ?? '',
+  },
   amount: record.unitPrice !== undefined ? record.unitPrice * record.units : record.total,
   tone: statusClass(record.status),
 });
@@ -33,4 +38,4 @@ export const favorites = (records, catalog = []) => {
 export const ordersView = () => orders.map(withProduct);
 export const reviewsView = () =>
   reviews.map((review) => ({ ...review, product: getProduct(review.productId), tone: statusClass('Completado') }));
-export const productsView = (sellerName) => (sellerName ? sellerProducts(sellerName) : products);
+export const productsView = (sellerName) => (sellerName ? sellerProducts(sellerName) : coleccion());

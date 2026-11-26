@@ -4,6 +4,24 @@ import '../styles/auth.css';
 function field(name, label, type, placeholder, autocomplete, extra = '') {
   return `<div class="field"><label for="auth-${name}">${label}</label><input id="auth-${name}" name="${name}" type="${type}" placeholder="${placeholder}" autocomplete="${autocomplete}" ${extra} required /></div>`;
 }
+// Campo que solo es obligatorio cuando se elige la cuenta de vendedor.
+function campoOpcional(name, label, type, placeholder, autocomplete, extra = '') {
+  return `<div class="field"><label for="auth-${name}">${label}</label><input id="auth-${name}" name="${name}" type="${type}" placeholder="${placeholder}" autocomplete="${autocomplete}" ${extra} /></div>`;
+}
+const campoCondicional = (name, label, placeholder, extra = '') => `<div class="field"><label for="auth-${name}">${label}</label><input id="auth-${name}" name="${name}" type="text" placeholder="${placeholder}" autocomplete="off" data-cond-required ${extra} /></div>`;
+
+const eleccionRol = () => `<fieldset class="role-choice">
+  <legend>¿Cómo quieres usar TechMarket?</legend>
+  <label class="role-option">
+    <input type="radio" name="rol" value="comprador" checked />
+    <span><strong>Comprar</strong><small>Pedidos, facturas y direcciones de envío.</small></span>
+  </label>
+  <label class="role-option">
+    <input type="radio" name="rol" value="vendedor" />
+    <span><strong>Vender</strong><small>Publicas productos desde tu propia tienda.</small></span>
+  </label>
+</fieldset>`;
+
 function shell(eyebrow, heading, description, content, bottom) {
   return `<div class="page auth-layout"><section class="auth-card"><div class="brand auth-brand"><span class="brand-mark">${icons.bolt}</span><span>TechMarket</span></div><span class="eyebrow">${eyebrow}</span><h2>${heading}</h2><p class="muted">${description}</p>${content}<p class="auth-foot">${bottom}</p></section></div>`;
 }
@@ -17,7 +35,13 @@ export function authView(register = false) {
       ${field('lastName', 'Apellidos', 'text', 'García', 'family-name', 'maxlength="70"')}
     </div>${email()}${password('password', 'Contraseña', 'new-password')}
     ${password('confirm', 'Confirmar contraseña', 'new-password')}
-    <p class="auth-helper">Las cuentas nuevas se crean con rol de comprador. No se realizan pagos reales.</p>`
+    ${eleccionRol()}
+    <div class="role-extra" data-registro-tienda hidden>
+      ${campoCondicional('tienda', 'Nombre de la tienda', 'Pixel Store', 'maxlength="120"')}
+      ${campoOpcional('descripcionTienda', 'Qué vendes (opcional)', 'text', 'Consolas y accesorios', 'off', 'maxlength="400"')}
+    </div>
+    ${campoOpcional('telefono', 'Teléfono (opcional)', 'tel', '503 7000 0000', 'tel', 'maxlength="30"')}
+    <p class="auth-helper">El rol de administración no se puede elegir al registrarse: solo lo asigna otra cuenta de administración. Las tiendas nuevas quedan pendientes de aprobación.</p>`
     : `${email()}${password()}<div class="auth-secondary"><button type="button" class="text-button" data-view="forgot-password">¿Olvidaste tu contraseña?</button></div>`;
   const form = `<form data-auth-form="${register ? 'register' : 'login'}" novalidate>
     ${fields}<div class="auth-feedback" data-auth-feedback role="alert" aria-live="polite" hidden></div>

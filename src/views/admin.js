@@ -1,10 +1,10 @@
 import { state } from '../core/state.js';
 import { icons, products } from '../core/data.js';
   import { money, escapeHtml, compactMoney, count } from '../core/utils.js';
-import { kpiCard, panel, dataTable, productCell, userCell, statusBadge, actionMenu } from '../components/panel.js';
+import { kpiCard, panel, dataTable, productCell, userCell, statusBadge, actionMenu, fuenteNota } from '../components/panel.js';
 import { rankingPanel } from '../components/rankingPanel.js';
 import { adminMetrics, users, reports, statusClass } from '../core/dashboard-data.js';
-import { allSales } from '../core/dashboard-selectors.js';
+import { allSales, productsView } from '../core/dashboard-selectors.js';
 import '../styles/dashboard.css';
 import '../styles/admin.css';
 const tabs = [
@@ -31,23 +31,27 @@ const usersRows = (openMenu) =>
       items: [
         { label: 'Ver perfil', action: 'view-user', id: user.id },
         { label: 'Cambiar rol', action: 'change-role', id: user.id },
-        { label: user.status === 'Inactivo' ? 'Reactivar usuario' : 'Desactivar usuario', action: 'deactivate-user', id: user.id, danger: user.status !== 'Inactivo' },
+        ...(user.bloqueadoHasta ? [{ label: 'Desbloquear acceso', action: 'unlock-user', id: user.id }] : []),
+        { label: user.status === 'Inactivo' ? 'Reactivar usuario' : 'Suspender usuario', action: 'deactivate-user', id: user.id, danger: user.status !== 'Inactivo' },
       ],
     }),
   ]);
 const productsRows = (openMenu) =>
-  products.map((product) => [
+  productsView(null).map((product) => [
     productCell(product),
     escapeHtml(product.seller),
     money(product.price),
-    statusBadge('Publicado', 'green'),
+    statusBadge(...({ pausado: ['Pausado', 'gray'], agotado: ['Agotado', 'red'] }[product.status] ?? (Number(product.stock) > 0 ? ['Publicado', 'green'] : ['Agotado', 'red']))),
     actionMenu({
       id: `admin-product-${product.id}`,
       open: openMenu === `admin-product-${product.id}`,
       items: [
         { label: 'Editar producto', action: 'edit-product', id: product.id },
         { label: 'Ver publicación', action: 'view-product', id: product.id },
-        { label: 'Retirar publicación', action: 'unpublish-product', id: product.id, danger: true },
+        ...(product.status === 'pausado'
+          ? [{ label: 'Volver a publicar', action: 'toggle-product', id: product.id }]
+          : [{ label: 'Retirar publicación', action: 'unpublish-product', id: product.id, danger: true }]),
+        { label: 'Eliminar producto', action: 'delete-product', id: product.id, danger: true },
       ],
     }),
   ]);
@@ -73,6 +77,35 @@ const tabContent = {
   sales: () => dataTable({ columns: ['Pedido', 'Comprador', 'Producto', 'Total', 'Estado'], rows: salesRows(), className: 'admin-table' }),
   reports: () => dataTable({ columns: ['Elemento', 'Motivo', 'Reportado por', 'Estado', 'Acciones'], rows: reportsRows(), className: 'admin-table' }),
 };
+// Peticiones de tiendas nuevas: llegan aquí en cuanto un vendedor se registra y
+// desaparecen cuando administración las aprueba.
+const solicitudesPendientes = () => users.filter((u) => u.rawRole === 'vendedor' && u.rawStatus === 'pendiente');
+
+const pendingShopsPanel = () => {
+  const lista = solicitudesPendientes();
+  if (!lista.length) return '';
+  return panel({
+    title: 'Peticiones de vendedores por aprobar',
+    subtitle: `${lista.length} tienda${lista.length === 1 ? '' : 's'} esperando aprobación`,
+    className: 'admin-pending',
+    content: dataTable({
+      columns: ['Tienda', 'Responsable', 'Correo', 'Registro', ''],
+      className: 'admin-table pending-table',
+      rows: lista.map((u) => [
+        `<div class="pending-shop"><strong>${escapeHtml(u.tienda || u.name)}</strong>
+          <span class="mini-note">${u.publicaciones} producto${u.publicaciones === 1 ? '' : 's'} cargado${u.publicaciones === 1 ? '' : 's'}</span></div>`,
+        `<span class="cell-strong">${escapeHtml(u.name)}</span>`,
+        escapeHtml(u.email),
+        escapeHtml(u.registered),
+        `<div class="row gap-8">
+          <button class="btn btn-teal btn-small" data-action="aprobar-tienda" data-id="${u.id}">${icons.check}<span>Aprobar</span></button>
+          <button class="btn btn-outline btn-small" data-action="view-user" data-id="${u.id}">Ver ficha</button>
+        </div>`,
+      ]),
+    }),
+  });
+};
+
 export function adminView() {
   const current = tabs.find((tab) => tab.key === state.dashboard.tab) ?? tabs[0];
   return `<div class="page dashboard-page">
@@ -83,6 +116,8 @@ export function adminView() {
       </div>
       <span class="role-chip">${icons.shield} Administrador</span>
     </div>
+    ${fuenteNota()}
+    ${pendingShopsPanel()}
     ${cardGrid()}
     ${panel({
       title: current.title,
@@ -90,12 +125,12 @@ export function adminView() {
       className: 'admin-panel',
       action: `<button class="btn btn-primary btn-small" data-action="new-product">${icons.plus}<span>Nuevo producto</span></button>
         <button class="btn btn-outline btn-small" data-action="export-csv">${icons.download}<span>Exportar CSV</span></button>`,
-      content: `<div class="admin-tabs">${tabs.map((tab) => `<button class="admin-tab ${current.key === tab.key ? 'active' : ''}" data-tab="${tab.key}">${tab.label}</button>`).join('')}</div>${tabContent[current.key]()}`,
+      content: `<div class="admin-tabs">${tabs.map((tab) => `<button class="admin-tab ${current.key === tab.key ? 'active' : ''}" data-tab="${tab.key}">${tab.label}${tab.key === 'users' && solicitudesPendientes().length ? ` <span class="tab-badge">${solicitudesPendientes().length}</span>` : ''}</button>`).join('')}</div>${tabContent[current.key]()}`,
     })}
     ${rankingPanel({
       title: 'Productos más y menos vendidos del marketplace',
       records: allSales(),
-      catalog: products,
+      catalog: productsView(null),
       worstNote: 'Revisar visibilidad y precio',
     })}
   </div>`;

@@ -278,3 +278,106 @@ body.locked { overflow: hidden; }
   .dashboard-title .btn span { display: none; }
   .stat-value { font-size: 23px; }
 }
+
+/* ------------------------------------------------------------- perfil: libretas */
+.section-head { align-items: center; gap: 12px; margin-bottom: 14px; }
+.section-head h2 { margin: 0; font-size: 20px; }
+.choice-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); margin-bottom: 6px; }
+.choice-card { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.choice-card.is-selected { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(18, 184, 166, .1); }
+.choice-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.choice-head strong { font-size: 14px; }
+.choice-text { margin: 0; font-size: 12px; color: #40566b; line-height: 1.5; overflow-wrap: anywhere; }
+.choice-note { margin: 0; font-size: 11px; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.choice-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice-chip { font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: #eef3f7; color: #40566b; white-space: nowrap; }
+.tono-teal { background: #e7f6f2; color: #086b51; }
+.tono-amber { background: #fff5e5; color: #8a5a12; }
+.subform { margin-top: 14px; padding: 16px; border: 1px dashed #cdd9e2; border-radius: 14px; background: #f8fbfc; }
+.subform h3 { margin: 0 0 12px; font-size: 15px; }
+.subform .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.metodo-aviso { margin: 4px 0 12px; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.btn-small.danger { color: #a2362e; border-color: #e8b7ae; }
+.btn-small.danger.waiting { background: #a2362e; border-color: #a2362e; color: #fff; }
+.btn-small[disabled] { opacity: .6; cursor: progress; }
+/* destino del pedido en las tablas del panel de vendedor */
+.destino-cell { max-width: 260px; white-space: normal; font-size: 11px; color: #40566b; line-height: 1.45; overflow-wrap: anywhere; }
+.destino-cell small { display: block; margin-top: 3px; color: var(--muted); }
+@media (max-width: 640px) {
+  .subform { padding: 13px; }
+  .choice-actions .btn-small { flex: 1 1 auto; justify-content: center; }
+}
+/* aviso de estado de la cuenta en el panel de vendedor */
+.notice-band { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 13px 16px; margin: 0 0 16px; border: 1px solid #f0d6a8; border-left: 4px solid #e0a53f; background: #fff8ec; border-radius: 12px; }
+.notice-band strong { font-size: 13px; color: #7a5410; }
+.notice-band span { font-size: 12px; color: #6d5327; line-height: 1.5; flex: 1 1 260px; }
+
+/* formularios de autogestión: ordenados, centrados y con borde verde */
+.profile-section { margin-top: 24px; overflow: visible; }
+.profile-section-account { margin-top: 0; }
+.profile-section .section-head { padding-bottom: 5px; }
+.profile-section .section-head h2 { letter-spacing: -.035em; }
+.subform-centered { margin: 22px auto 2px; max-width: 680px; padding: 24px 26px 26px; border: 2px solid #19a879; border-radius: 18px; background: linear-gradient(180deg, #ffffff 0%, #f8fcfb 100%); box-shadow: 0 12px 28px rgba(18, 90, 74, .08); }
+.subform-centered .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 22px; }
+.subform-centered .form-grid { gap: 20px 22px; }
+.subform-centered .field { display: grid; gap: 8px; margin-bottom: 0; }
+.subform-centered label { font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: .01em; }
+.subform-centered input, .subform-centered select, .subform-centered textarea {
+  width: 100%; padding: 13px 14px; border: 1.5px solid #8acdb5; border-radius: 11px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 14px; transition: box-shadow .16s ease, border-color .16s ease;
+}
+.subform-centered input:focus, .subform-centered select:focus, .subform-centered textarea:focus {
+  outline: none; border-color: var(--brand-dark, #0d8463); box-shadow: 0 0 0 3px rgba(18, 163, 122, .16);
+}
+.subform-centered input::placeholder, .subform-centered textarea::placeholder { color: #9aa7ab; }
+.subform-ayuda { margin: -4px 0 14px; font-size: 12.5px; color: var(--muted); text-align: center; }
+.profile-form { display: grid; gap: 4px; }
+.profile-form .form-grid { gap: 20px 22px; }
+.profile-form .field { margin-bottom: 0; }
+.profile-banner { margin-bottom: 26px; padding-bottom: 20px; border-bottom: 1px solid #e5efeb; }
+.form-card { padding: 28px 30px; }
+.form-card + .form-card { margin-top: 24px; }
+.form-actions { margin-top: 22px; }
+.choice-grid { gap: 16px; }
+.choice-card { padding: 18px; gap: 11px; border-color: #dce9e5; }
+.choice-card:hover { border-color: #9fd9c6; box-shadow: 0 8px 20px rgba(18, 90, 74, .07); }
+.form-actions-centered { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.subform-wrap { position: relative; margin-top: 6px; }
+.subform-cerrar { position: absolute; top: 2px; right: 0; }
+.form-card { max-width: 900px; margin-left: auto; margin-right: auto; }
+.page-tight { display: flex; flex-direction: column; align-items: stretch; }
+@media (max-width: 640px) {
+  .subform-centered .form-grid-2 { grid-template-columns: 1fr; }
+  .subform-cerrar { position: static; display: block; margin: 0 auto 10px; }
+}
+
+/* Ajustes finales para teléfonos: ningún campo o acción se desborda. */
+@media (max-width: 619px) {
+  .profile-section { margin-top: 16px; }
+  .profile-section .section-head { align-items: stretch; flex-direction: column; gap: 12px; }
+  .profile-section .section-head .btn { width: 100%; }
+  .profile-section .section-head > .muted { font-size: 11px; }
+  .profile-form .form-grid,
+  .subform-centered .form-grid,
+  .subform-centered .form-grid-2 { grid-template-columns: 1fr; gap: 16px; }
+  .profile-form .field,
+  .subform-centered .field { min-width: 0; }
+  .choice-grid { grid-template-columns: 1fr; }
+  .choice-card { min-width: 0; padding: 16px; }
+  .choice-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .choice-actions .btn-small { width: 100%; min-height: 40px; }
+  .form-actions-centered { flex-direction: column; align-items: stretch; }
+  .form-actions-centered .btn { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .form-card { padding: 20px 16px; }
+  .profile-banner { align-items: flex-start; flex-wrap: wrap; gap: 10px; padding: 14px; }
+  .profile-banner > .choice-chip { margin-left: 56px; }
+  .subform-centered { margin-top: 18px; padding: 18px 15px 20px; border-radius: 15px; }
+  .subform-centered input,
+  .subform-centered select,
+  .subform-centered textarea { font-size: 16px; }
+  .subform-cerrar { margin: 0 0 10px auto; }
+  .profile-section-payment .section-head > .muted { line-height: 1.4; }
+}

@@ -1,4 +1,6 @@
 import { icons, categories, img } from '../core/data.js';
+import { users } from '../core/dashboard-data.js';
+import { idCategoria } from '../core/catalog-api.js';
 import { state } from '../core/state.js';
 import { escapeHtml } from '../core/utils.js';
 import { isAdminRole, dashboardBackView } from '../core/roles.js';
@@ -23,8 +25,21 @@ const imageField = (preview, hint, id, removable = false) =>
       </div>
     </div>
   </div>`;
-const categorySelect = (selected) =>
-  `<select name="category">${categories.map((category) => `<option ${category === selected ? 'selected' : ''}>${escapeHtml(category)}</option>`).join('')}</select>`;
+// La API pide categoryId: se oculta en un campo junto al selector de nombres.
+const categorySelect = (selected) => {
+  const opciones = categories.length ? categories : ['Tecnología'];
+  const actual = opciones.includes(selected) ? selected : opciones[0];
+  return `<select name="category" data-category-select>${opciones.map((category) => `<option ${category === actual ? 'selected' : ''}>${escapeHtml(category)}</option>`).join('')}</select>
+    <input type="hidden" name="categoryId" value="${idCategoria(actual) ?? ''}" />`;
+};
+// El administrador debe indicar de qué tienda es la publicación.
+const sellerSelect = () => {
+  const vendedores = users.filter((user) => (user.rawRole ?? '') === 'vendedor' || user.role === 'Vendedor');
+  if (!vendedores.length) {
+    return '<input name="seller" value="" placeholder="Sin cuentas de vendedor en la base de datos" disabled />';
+  }
+  return `<select name="sellerId">${vendedores.map((v) => `<option value="${v.id}">${escapeHtml(v.tienda ?? v.name)}</option>`).join('')}</select>`;
+};
 const field = (id, label, control) =>
   `<div class="field"><label for="${id}">${label}</label>${control}</div>`;
 export function productFormModal() {
@@ -41,6 +56,7 @@ export function productFormModal() {
         ${field('product-price', 'Precio', '<input id="product-price" name="price" type="number" min="0" step="1" placeholder="24999" required />')}
         ${field('product-stock', 'Stock inicial', '<input id="product-stock" name="stock" type="number" min="0" step="1" placeholder="10" required />')}
       </div>
+      ${isAdminRole() ? field('product-seller', 'Tienda vendedora', sellerSelect()) : ''}
       ${field('product-description', 'Descripción', '<textarea id="product-description" name="description" rows="3" placeholder="Características principales"></textarea>')}
       ${imageField(state.dashboard.imagePreview, 'PNG, JPG o WebP de hasta 5 MB. También puedes arrastrar la imagen.', 'create-image', true)}
       <div class="modal-actions">
@@ -69,7 +85,7 @@ export function editProductView() {
           ${field('edit-price', 'Precio', `<input id="edit-price" name="price" type="number" min="0" value="${product.price}" required />`)}
           ${field('edit-stock', 'Stock', `<input id="edit-stock" name="stock" type="number" min="0" value="${product.stock}" required />`)}
         </div>
-        ${field('edit-seller', 'Vendedor', `<input id="edit-seller" name="seller" value="${escapeHtml(product.seller)}" />`)}
+        ${field('edit-seller', 'Vendedor', `<input id="edit-seller" name="seller" value="${escapeHtml(product.seller)}" disabled title="La API no permite cambiar la tienda de una publicación ya creada" />`)}
         ${field('edit-description', 'Descripción', `<textarea id="edit-description" name="description" rows="5">${escapeHtml(product.description)}</textarea>`)}
         ${imageField(preview, 'Elige una imagen o arrástrala para reemplazar la actual.', 'edit-image')}
         <div class="form-actions">

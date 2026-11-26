@@ -1,5 +1,6 @@
 import { icons } from '../core/data.js';
 import { escapeHtml, count } from '../core/utils.js';
+import { panelEstado } from '../core/dashboard-data.js';
 // Piezas visuales que comparten el panel de vendedor y el de administración.
 export const kpiCard = ({ id, label, icon, value, hint, tone = 'blue' }) =>
   `<button type="button" class="stat-card stat-card-button" data-detail="${id}" aria-label="Ver desglose de ${escapeHtml(label)}">
@@ -62,3 +63,12 @@ export const summaryStrip = (items) =>
   ).join('')}</div>`;
 export const recordsNote = (shown, total) =>
   `<p class="detail-note">${total > shown ? `Mostrando ${count(shown)} de ${count(total)} registros del periodo.` : `Mostrando los últimos ${count(shown)} registros.`}</p>`;
+
+// Muestra de dónde salieron los números del panel: sirve para distinguir en una
+// captura de pruebas los datos reales de PostgreSQL de la maqueta local.
+export const fuenteNota = () => {
+  const { fuente, cargando, error, ultimo } = panelEstado;
+  if (cargando) return '<p class="muted data-source">Consultando el servidor…</p>';
+  if (fuente === 'api') return `<p class="muted data-source">Datos del servidor · actualizado ${ultimo}</p>`;
+  return `<p class="muted data-source warn">Datos de demostración · ${error ? escapeHtml(error) : 'API sin conexión'}</p>`;
+};

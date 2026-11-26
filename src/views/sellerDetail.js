@@ -15,12 +15,14 @@ const revenueDetail = (sellerName) => {
       emptyWorst: 'Todos tus productos vendieron en el periodo.',
     })}
     ${dataTable({
-      columns: ['Pedido', 'Cliente', 'Producto', 'Precio', 'Cant.', 'Importe'],
+      columns: ['Pedido', 'Cliente', 'Producto', 'Enviar a', 'Precio', 'Cant.', 'Importe'],
       className: 'admin-table',
       rows: records.map((sale) => [
         `<strong>${escapeHtml(sale.id)}</strong>`,
         escapeHtml(sale.buyer),
         productCell(sale.product, sale.product.category),
+        // Columna de envío: la dirección congelada en el pedido y su medio de pago.
+        `<div class="destino-cell">${sale.address ? escapeHtml(sale.address) : 'Sin dirección'}${sale.payment ? `<small>${escapeHtml(sale.payment)}${sale.paymentState ? ` · ${escapeHtml(sale.paymentState)}` : ''}</small>` : ''}</div>`,
         money(sale.unitPrice),
         String(sale.units),
         money(sale.amount),
@@ -31,12 +33,14 @@ const ordersDetail = () => {
   const records = ordersView();
   return `${summaryStrip([['Pedidos', records.length], ['Entregados', records.filter((r) => r.status === 'Entregado').length], ['Por enviar', records.filter((r) => r.status !== 'Entregado').length]])}
     ${dataTable({
-      columns: ['Pedido', 'Comprador', 'Producto', 'Cantidad', 'Fecha', 'Estado'],
+      columns: ['Pedido', 'Comprador', 'Producto', 'Destino', 'Cantidad', 'Fecha', 'Estado'],
       className: 'admin-table',
       rows: records.map((order) => [
         `<strong>${escapeHtml(order.id)}</strong>`,
         escapeHtml(order.buyer),
         productCell(order.product, order.product.category),
+        // Columna de envío: la dirección congelada en el pedido y su medio de pago.
+        `<div class="destino-cell">${order.address ? escapeHtml(order.address) : 'Sin dirección'}${order.payment ? `<small>${escapeHtml(order.payment)}${order.paymentState ? ` · ${escapeHtml(order.paymentState)}` : ''}</small>` : ''}</div>`,
         String(order.units),
         escapeHtml(order.date),
         statusBadge(order.status, order.tone),
