@@ -1,0 +1,87 @@
+/* Barra superior y menú hamburguesa (escritorio, tablet y móvil) */
+
+.nav-toggle,
+.nav-login,
+.nav-backdrop { display: none; }
+
+@media (max-width: 1100px) {
+  .topbar { gap: 18px; padding: 0 4vw; }
+  .brand { min-width: auto; }
+  .nav-links { gap: 16px; }
+}
+
+@media (max-width: 860px) {
+  .topbar {
+    height: 68px;
+    min-height: 68px;
+    flex-wrap: nowrap;
+    padding: 0 5vw;
+    gap: 12px;
+    background: var(--white);
+    backdrop-filter: none;
+  }
+
+  .topbar-actions { margin-left: auto; gap: 8px; }
+  .topbar-login { display: none; }
+  .nav-toggle { display: grid; }
+
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    order: 0;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px 5vw 20px;
+    overflow: visible;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+
+  .nav-link {
+    text-align: left;
+    font-size: 15px;
+    padding: 13px 12px;
+    border-radius: 10px;
+  }
+  .nav-link:hover { background: var(--soft); }
+  .nav-link.active { background: #e8faf6; color: var(--teal-deep); }
+  .nav-link.active::after { display: none; }
+
+  .nav-login { display: flex; width: 100%; margin-top: 10px; }
+
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 68px 0 0 0;
+    z-index: 20;
+    background: rgba(12, 23, 39, .35);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, visibility .2s;
+  }
+
+  .topbar.nav-open .nav-links,
+  .topbar.nav-open .nav-backdrop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  body.nav-locked { overflow: hidden; }
+}
+
+@media (max-width: 380px) {
+  .brand { font-size: 17px; gap: 8px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .topbar-actions .icon-button { width: 36px; height: 36px; }
+}

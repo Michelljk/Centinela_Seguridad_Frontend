@@ -1,0 +1,57 @@
+
+/* panel de peticiones pendientes */
+.admin-pending { border-left: 4px solid var(--teal); }
+.pending-shop { display: grid; gap: 3px; }
+.pending-table .mini-note { font-size: 11px; color: var(--muted); }
+.pending-table .cell-strong { font-weight: 600; }
+.tab-badge { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 7px;
+  padding: 0 6px; border-radius: 999px; background: var(--teal); color: #fff; font-size: 11px; font-weight: 700; }
+.btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-teal:hover { background: var(--teal-deep); border-color: var(--teal-deep); }
+/* Panel de administración: pestañas, ficha de usuario y revisión de reportes. */
+.admin-panel { margin-top: 20px; }
+.admin-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 5px;
+  background: #f1f5f7;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.admin-tabs::-webkit-scrollbar { display: none; }
+.admin-tab {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.admin-tab.active { color: var(--ink); background: white; box-shadow: 0 3px 9px rgba(0, 0, 0, .06); }
+
+.review-summary { padding: 16px 18px; margin-bottom: 20px; border: 1px solid var(--mint); border-radius: 12px; background: #f5fcfa; }
+.review-summary h3 { margin: 11px 0 7px; }
+.review-summary p { margin: 5px 0; font-size: 13px; }
+
+.user-profile { display: flex; align-items: center; gap: 14px; padding: 15px 16px; margin-bottom: 14px; border: 1px solid var(--mint); border-radius: 14px; background: linear-gradient(180deg, #f4fbf9, #ffffff 70%); }
+.user-profile > div { display: grid; gap: 4px; min-width: 0; }
+.user-profile strong { font-size: 15px; }
+.user-profile span { color: var(--muted); font-size: 12px; }
+.profile-avatar.large { width: 52px; height: 52px; flex: 0 0 52px; display: grid; place-items: center; border-radius: 14px; background: var(--teal); color: #fff; font-family: 'Space Grotesk'; font-weight: 700; }
+.user-role-form { display: grid; gap: 12px; padding: 15px 16px; margin-bottom: 14px; border: 1px solid var(--mint); border-radius: 14px; background: #f8fdfb; }
+.user-role-form .btn { justify-self: start; }
+.user-section-title { margin: 18px 0 6px; font-size: 13px; color: var(--teal-deep); }
+
+@media (min-width: 620px) {
+  .user-role-form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .user-role-form .btn { grid-column: 1 / -1; }
+}
+
+@media (max-width: 700px) {
+  .admin-tabs { width: 100%; }
+}

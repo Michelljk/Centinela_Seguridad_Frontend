@@ -1,0 +1,111 @@
+
+
+@media (max-width: 768px) {
+  
+  .cart-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+
+
+  .invoice-meta {
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+
+
+  .invoice-table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  
+  .invoice-toolbar {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .invoice-toolbar-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+ 
+  h1 {
+    font-size: 28px !important;
+  }
+}
+
+
+
+@media (max-width: 768px) {
+  
+  .cart-layout .panel-pad .row.between {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+    margin-bottom: 16px !important;
+  }
+
+  
+  .cart-item {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding-bottom: 16px !important;
+    margin-bottom: 16px !important;
+    border-bottom: 1px solid #edf2f7 !important;
+  }
+
+  
+  .cart-thumb {
+    flex: 0 0 60px !important;
+    height: 60px !important;
+  }
+
+  .cart-thumb img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 8px !important;
+  }
+
+  
+  .cart-item > div:not(.cart-thumb):not(.cart-price) {
+    flex: 1 1 calc(100% - 80px) !important;
+  }
+
+  
+  .cart-price {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: 4px !important;
+    border-top: 1px dashed #e2e8f0 !important;
+    padding-top: 8px !important;
+  }
+}
+/* ------------------------------------------------------- entrega y pago */
+.checkout-block { margin-bottom: 18px; }
+.checkout-block h3 { margin: 0 0 12px; font-size: 17px; }
+.checkout-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); margin-bottom: 12px; }
+.checkout-col h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #3e5062; }
+.checkout-option { display: flex; gap: 9px; align-items: flex-start; padding: 11px; border: 1px solid #d9e3ea; border-radius: 11px; background: #fff; cursor: pointer; margin-bottom: 8px; }
+.checkout-option input { margin-top: 3px; accent-color: var(--teal); flex: none; }
+.checkout-option span { display: grid; gap: 2px; min-width: 0; }
+.checkout-option strong { font-size: 13px; }
+.checkout-option small { font-size: 11px; color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.checkout-option.is-selected { border-color: var(--teal); background: #f2fbf9; box-shadow: 0 0 0 3px rgba(18, 184, 166, .1); }
+.checkout-aviso { margin: 10px 0 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.invoice-note { margin: 4px 0 16px; padding: 12px 14px; border: 1px dashed #cdd9e2; border-radius: 12px; background: #f8fbfc; }
+.invoice-note p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .checkout-grid { grid-template-columns: minmax(0, 1fr); } }
+.invoice-list-destino, .invoice-list-pago { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); line-height: 1.45; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
